@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "binxray"
+version = "1.0.0"
+description = "X-ray vision for your binaries — fast, colorful static analysis for PE & ELF executables"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "AHMEDSAMI11" }]
+keywords = [
+    "reverse-engineering",
+    "malware-analysis",
+    "static-analysis",
+    "pe",
+    "elf",
+    "security",
+    "yara",
+    "capstone",
+    "entropy",
+    "packer-detection",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Debuggers",
+]
+dependencies = [
+    "pefile>=2023.2.7",
+    "pyelftools>=0.29",
+    "capstone>=4.0.2",
+    "yara-python>=4.3.1",
+    "rich>=13.0.0",
+    "requests>=2.28.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "ruff>=0.4"]
+
+[project.scripts]
+binxray = "binxray.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AHMEDSAMI11/binxray"
+Repository = "https://github.com/AHMEDSAMI11/binxray"
+Issues = "https://github.com/AHMEDSAMI11/binxray/issues"
+
+[tool.setuptools.packages.find]
+include = ["binxray*"]
+
+[tool.setuptools.package-data]
+binxray = ["rules/*.yar"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

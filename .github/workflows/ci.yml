@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        run: ruff check binxray tests examples
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Smoke test - analyze synthetic sample
+        run: |
+          binxray --version
+          binxray analyze examples/demo_sample.exe -q
+          binxray report examples/demo_sample.exe -o demo-report.json -q
+          python -c "import json; r=json.load(open('demo-report.json')); assert r['risk_score'] >= 40, r['risk_score']"
+
+      - name: Smoke test - analyze system ELF
+        run: binxray analyze /bin/true -q
+
+      - name: Upload demo report
+        uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: demo-report
+          path: demo-report.json
